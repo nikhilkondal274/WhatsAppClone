@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "352570880750",
+    "project_id": "whatsapp-clone-48e5e",
+    "storage_bucket": "whatsapp-clone-48e5e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:352570880750:android:e18f026b2d72c3afab79ff",
+        "android_client_info": {
+          "package_name": "com.whatsappclone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzcGblSPayPVx2mOdG2zZ5Pm8OToZex50"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
