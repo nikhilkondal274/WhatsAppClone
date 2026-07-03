@@ -9,6 +9,7 @@ import AddNumber from './src/Screens/AddNumber'
 import OtpScreen from './src/Screens/OtpScreen'
 import HomeScreen from './src/Screens/HomeScreen'
 import TopNavBar from './src/Screens/TopNavBar'
+import SingleChatScreen from './src/Screens/SingleChatScreen'
 
 
 
@@ -34,6 +35,8 @@ const App = () => {
         <Stack.Screen name="OtpScreen" component={OtpScreen} />
         <Stack.Screen name="HomeScreen" component={HomeScreen} />
         <Stack.Screen name="TopNavBar" component={TopNavBar} />
+        <Stack.Screen name="SingleChatScreen" component={SingleChatScreen} />
+
 
 
        

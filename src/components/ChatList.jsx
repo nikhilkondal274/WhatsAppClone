@@ -1,5 +1,6 @@
 import React from 'react';
 import {View,Text,FlatList,Image,TouchableOpacity,} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import MessageTick from '../components/MessageTick';
 
 const chats = [
@@ -107,9 +108,15 @@ const chats = [
 ];
 
 const ChatList = () => {
+
+const navigation = useNavigation();  
+
+
   const renderItem = ({ item }) => (
 
-    <TouchableOpacity style={Styles.chatItem}>
+    <TouchableOpacity
+    onPress={()=>navigation.navigate('SingleChatScreen',{name:item.name})}
+    style={Styles.chatItem}>
       <Image source={{ uri: item.image }} style={Styles.avatar} />
 
       <View style={Styles.middle}>
