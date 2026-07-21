@@ -19,6 +19,7 @@ const otherWidth = 90;
 export default function TopNavBar() {
 
   return (
+
     <Tab.Navigator
     
     initialRouteName="Chats"
@@ -55,6 +56,8 @@ export default function TopNavBar() {
       <Tab.Screen name="Calls" component={CallScreen}  options={{tabBarItemStyle: {width: otherWidth},  tabBarItemStyle: {width: otherWidth}}} />
       
     </Tab.Navigator>
+
+    
   );
   
 }

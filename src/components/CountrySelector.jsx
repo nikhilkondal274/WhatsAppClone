@@ -24,8 +24,6 @@ const handleNext = () => {
 
 
 
-
-
   const [country, setCountry] = useState({
     name: 'India',
     callingCode: '91',
@@ -153,7 +151,6 @@ const styles = {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 30,
-    
   },
 
   plus: {
@@ -163,8 +160,9 @@ const styles = {
   code: {
     fontSize: 16,
     marginHorizontal: 5,
-    paddingVerticle:10,
+    paddingVertical:2,
   },
+
 
   input: {
     fontSize: 16,

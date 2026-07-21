@@ -1,7 +1,11 @@
 import { View, Text,StatusBar } from 'react-native'
 import React from 'react'
-import CountrySelector from '../components/CountrySelector'
 import { useNavigation } from '@react-navigation/native';
+import PhoneInput from '../components/PhoneInput';
+
+
+
+
 
 const AddNumber = () => {
 
@@ -20,8 +24,8 @@ const AddNumber = () => {
 
       <Text style={Styles.policyText}>WhatsApp will need to verify your phone number.<Text style={{color:"#0C42CC"}}> What’s my number?</Text></Text>
 
-    <View>
-        <CountrySelector navigation={navigation} />
+    <View style={{ width: '45%', alignItems: 'center', marginTop: 20 }}>
+        <PhoneInput navigation={navigation} />
     </View>
 
       </View>
