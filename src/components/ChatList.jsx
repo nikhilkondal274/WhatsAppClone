@@ -1,131 +1,190 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { getAllUsers } from '../services/userService';
 import {View,Text,FlatList,Image,TouchableOpacity,} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import MessageTick from '../components/MessageTick';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createChatIfNotExists } from "../services/chatService";
 
-const chats = [
-  {
-    id: '1',
-    name: 'Aron',
-    message: 'Yeah ! i Know, Thanks for the update. I will check it out.',
-    time: '5:27 am',
-    unread: 4,
-    image:'https://randomuser.me/api/portraits/men/1.jpg',
-  },
+// import MessageTick from '../components/MessageTick'; 
 
-  {
-    id: '2',
-    name: 'Abelson',
-    message: 'Curabitur finibus dictum nisl...',
-    time: 'Yesterday',
-    status: 'delivered',
-    image:'https://randomuser.me/api/portraits/men/2.jpg',
-  },
+// const chats = [
+//   {
+//     id: '1',
+//     name: 'Aron',
+//     message: 'Yeah ! i Know, Thanks for the update. I will check it out.',
+//     time: '5:27 am',
+//     unread: 4,
+//     image:'https://randomuser.me/api/portraits/men/1.jpg',
+//   },
 
-  {
-    id: '3',
-    name: 'Cathor',
-    message: '📷 Photo',
-    unread: 2,
-    time: '23/06/2022',
-    image:'https://randomuser.me/api/portraits/men/3.jpg',
-  },
+//   {
+//     id: '2',
+//     name: 'Abelson',
+//     message: 'Curabitur finibus dictum nisl...',
+//     time: 'Yesterday',
+//     status: 'delivered',
+//     image:'https://randomuser.me/api/portraits/men/2.jpg',
+//   },
 
-  {
-    id: '4',
-    name: 'Steven',
-    message: '📄 Document.pdf (1 page)',
-    time: '23/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/men/7.jpg',
-  },
+//   {
+//     id: '3',
+//     name: 'Cathor',
+//     message: '📷 Photo',
+//     unread: 2,
+//     time: '23/06/2022',
+//     image:'https://randomuser.me/api/portraits/men/3.jpg',
+//   },
 
-  {
-    id: '5',
-    name: 'Franklin',
-    message: 'Morbi viverra sit amet nunc',
-    time: '22/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/women/8.jpg',
-  },
+//   {
+//     id: '4',
+//     name: 'Steven',
+//     message: '📄 Document.pdf (1 page)',
+//     time: '23/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/men/7.jpg',
+//   },
 
-
-  {
-    id: '6',
-    name: 'Henry Ward',
-    message: 'Morbi rhoncus sit amet felis...',
-    time: '20/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/women/2.jpg',
-  },
-
-  {
-    id: '7',
-    name: 'Jacob Jones',
-    message: '👍🏻👍🏻',
-    time: '19/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/men/5.jpg',
-  },
-
-  {
-    id: '8',
-    name: 'Steven',
-    message: '📄 Document.pdf (1 page)',
-    time: '23/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/men/2.jpg',
-  },
-
-  {
-    id: '9',
-    name: 'Aliza',
-    message: 'Morbi viverra sit amet nunc',
-    time: '22/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/women/13.jpg',
-  },
+//   {
+//     id: '5',
+//     name: 'Franklin',
+//     message: 'Morbi viverra sit amet nunc',
+//     time: '22/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/women/8.jpg',
+//   },
 
 
-  {
-    id: '10',
-    name: 'Henry Ward',
-    message: 'Morbi rhoncus sit amet felis...',
-    time: '20/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/women/18.jpg',
-  },
+//   {
+//     id: '6',
+//     name: 'Henry Ward',
+//     message: 'Morbi rhoncus sit amet felis...',
+//     time: '20/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/women/2.jpg',
+//   },
 
-  {
-    id: '11',
-    name: 'Jacob Jones',
-    message: '👍🏻👍🏻',
-    time: '19/06/2022',
-    status: 'read',
-    image:'https://randomuser.me/api/portraits/men/12.jpg',
-  },
+//   {
+//     id: '7',
+//     name: 'Jacob Jones',
+//     message: '👍🏻👍🏻',
+//     time: '19/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/men/5.jpg',
+//   },
 
-];
+//   {
+//     id: '8',
+//     name: 'Steven',
+//     message: '📄 Document.pdf (1 page)',
+//     time: '23/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/men/2.jpg',
+//   },
+
+//   {
+//     id: '9',
+//     name: 'Aliza',
+//     message: 'Morbi viverra sit amet nunc',
+//     time: '22/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/women/13.jpg',
+//   },
+
+
+//   {
+//     id: '10',
+//     name: 'Henry Ward',
+//     message: 'Morbi rhoncus sit amet felis...',
+//     time: '20/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/women/18.jpg',
+//   },
+
+//   {
+//     id: '11',
+//     name: 'Jacob Jones',
+//     message: '👍🏻👍🏻',
+//     time: '19/06/2022',
+//     status: 'read',
+//     image:'https://randomuser.me/api/portraits/men/12.jpg',
+//   },
+
+// ];
 
 const ChatList = () => {
 
+
+const [users, setUsers] = useState([]);
 const navigation = useNavigation();  
+
+
+const openChat = async (user) => {
+  try{
+    const currentUser = await AsyncStorage.getItem("currentUser");
+
+    const chatId = await createChatIfNotExists(
+
+      currentUser,
+      user.phoneNumber
+    );
+
+    navigation.navigate("SingleChatScreen", {
+      chatId,
+      currentUser,
+      otherUser: user,
+    });
+    
+  }catch (error){
+    console.log("Open Chat Error:", error);
+    Alert.alert("Error", "Unable to open chat.");
+  }
+}
+
+
+
+
+ useEffect(() => {
+    let unsubscribe;
+
+    const loadUsers = async () => {
+      const currentUser = await AsyncStorage.getItem("currentUser");
+
+      console.log("Current User:", currentUser);
+
+      unsubscribe = getAllUsers(currentUser, (users) => {
+        console.log("Firestore Users:", users);
+        setUsers(users);
+      });
+    };
+
+    loadUsers();
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, []);
 
 
   const renderItem = ({ item }) => (
 
     <TouchableOpacity
-    onPress={()=>navigation.navigate('SingleChatScreen',{name:item.name})}
+
+    onPress={()=> openChat(item)}
+
     style={Styles.chatItem}>
-      <Image source={{ uri: item.image }} style={Styles.avatar} />
+      <Image source={{ uri:item.profileImage || "https://randomuser.me/api/portraits/men/1.jpg",}} style={Styles.avatar} />
 
       <View style={Styles.middle}>
-        <Text style={Styles.name}>{item.name}</Text>
+        <Text style={Styles.name}>{item.name || item.phoneNumber}</Text>
 
       <View style={{flexDirection:'row',alignItems:'center', textAlign:'center', marginTop:5, gap:4}}>
-        <MessageTick status={item.status} />
+
+        {/* <MessageTick status={item.status} /> */}
+
         <Text style={Styles.message} numberOfLines={1}>
-          {item.message}
+          {item.about}
         </Text>
         </View>
 
@@ -133,22 +192,24 @@ const navigation = useNavigation();
       </View>
 
       <View style={Styles.right}>
-        <Text style={Styles.time}>{item.time}</Text>
+        <Text style={Styles.time}>Now</Text>
 
-        {item.unread ? (
+        {/* {item.unread ? (
           <View style={Styles.badge}>
             <Text style={Styles.badgeText}>
               {item.unread}
             </Text>
           </View>
-        ) : null}
+        ) : null} */}
+
+
       </View>
     </TouchableOpacity>
   );
 
   return (
     <FlatList
-      data={chats}
+      data={users}
       keyExtractor={item => item.id}
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}

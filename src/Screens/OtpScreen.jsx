@@ -4,6 +4,7 @@ import BackArrow from '../assets/BackArrow.svg'
 import {verifyOTP} from '../services/authService'
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { createUserIfNotExists } from '../services/userService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 
@@ -55,6 +56,7 @@ const handleVerifyOTP = async () => {
 
     if (result.success) {
   await createUserIfNotExists(phoneNumber);
+  await AsyncStorage.setItem("currentUser", phoneNumber);
   navigation.replace('HomeScreen');
 }
 
@@ -62,6 +64,8 @@ const handleVerifyOTP = async () => {
     console.log("ERROR:", e);
   }
 };
+
+
 
 
 

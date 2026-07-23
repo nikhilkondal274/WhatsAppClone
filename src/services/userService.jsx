@@ -23,3 +23,22 @@ export const createUserIfNotExists = async (phoneNumber) => {
 
   return doc.data();
 };
+
+
+export const getAllUsers = (currentUserPhone, callback) => {
+  return usersRef
+  .orderBy("createdAt", "desc")
+  .onSnapshot(snapshot => {
+    const users = [];
+
+    snapshot.forEach(doc => {
+      if (doc.id !== currentUserPhone) {
+        users.push({
+          id: doc.id,
+          ...doc.data(),
+        });
+      }
+    });
+    callback(users);
+  });
+}

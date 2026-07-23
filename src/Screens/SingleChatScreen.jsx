@@ -9,6 +9,10 @@ import Clip from '../assets/Clip.svg'
 import Payment from '../assets/Payment.svg'
 import CameraTwo from '../assets/CameraTwo.svg'
 import Mic from '../assets/Mic.svg'
+import { useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
+import { ImageBackground } from "react-native";
+
 
 
 
@@ -16,6 +20,11 @@ import Mic from '../assets/Mic.svg'
 
 
 const SingleChatScreen = () => {
+
+  const route = useRoute();
+  const navigation = useNavigation();
+
+  const {chatId,currentUser,otherUser,} = route.params;
 
 
   return (
@@ -27,15 +36,13 @@ const SingleChatScreen = () => {
 
             <View style={Styles.leftArea}>
 
-            <TouchableOpacity>
-            <WhiteBackArrow  size={28} />
-            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.goBack()}> <WhiteBackArrow size={28} /> </TouchableOpacity>
 
-            <Image source={require('../assets/user.jpg')} style={Styles.userImage} />
+            <Image source={{ uri: otherUser.profileImage || `https://i.pravatar.cc/150?u=${otherUser.phoneNumber}`,}}style={Styles.userImage}/>
 
             <View style={{marginLeft:4}}>
-            <Text style={Styles.title}>User Name</Text>
-            <Text style={{color:'#fff', fontSize:12}}>Online</Text>
+            <Text style={Styles.title}>{otherUser.name || otherUser.phoneNumber}</Text>
+            <Text style={{color:'#fff', fontSize:12}}>{otherUser.online ? "Online" : "Offline"}</Text>
             </View>
 
             </View>
@@ -67,7 +74,7 @@ const SingleChatScreen = () => {
         <View>
             
 
-          <Image style={Styles.backgroundImage} source={require('../assets/BGIMG.jpg')}/>
+          <ImageBackground source={require("../assets/BGIMG.jpg")} style={Styles.backgroundImage}> </ImageBackground>
 
          
             <View style={Styles.dateText}> <Text>Today</Text> </View> 
@@ -93,10 +100,24 @@ const SingleChatScreen = () => {
             <View style={Styles.typingArea}>
 
             <View style={Styles.typingBox}>
-             <View style={{flexDirection:'row', alignItems:'center', gap:10}}><Emoji/>   
-             <TextInput placeholder='Message' /></View> 
-             <View style={{flexDirection:'row', alignItems:'center', marginLeft:"auto", gap:10}}><Clip style={{marginRight:-5}}/> <Payment/> <CameraTwo/> </View>
-            </View>
+
+  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <Emoji />
+
+    <TextInput
+      placeholder="Message"
+      style={{ flex: 1 }}
+      multiline
+    />
+  </View>
+
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <Clip />
+    <Payment />
+    <CameraTwo />
+  </View>
+
+</View>
 
             <TouchableOpacity style={Styles.sendButton}>
             <Mic width={22} height={22}/>
@@ -123,16 +144,14 @@ const Styles = {
     paddingTop: 45,
   },
 
-  typingBox:{
-    backgroundColor:'#ffffff',
-    paddingHorizontal:10,
-    paddingVertical:0,
-    borderRadius:20,
-    width:'100%',
-    flexDirection:'row',
-    alignItems:'center',
-    
-  },
+  typingBox: {
+  backgroundColor: "#fff",
+  borderRadius: 25,
+  flexDirection: "row",
+  alignItems: "center",
+  paddingHorizontal: 12,
+  minHeight: 46,
+},
 
   typingArea:{
     position:'absolute',
