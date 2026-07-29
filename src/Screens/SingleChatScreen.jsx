@@ -1,5 +1,4 @@
 import { View, Text, StatusBar, TouchableOpacity, Image, TextInput } from 'react-native'
-import React from 'react'
 import Dots from '../assets/Dots.svg'
 import WhiteBackArrow from '../assets/WhiteBackArrow.svg'
 import Vcall from '../assets/Vcall.svg'
@@ -11,7 +10,11 @@ import CameraTwo from '../assets/CameraTwo.svg'
 import Mic from '../assets/Mic.svg'
 import { useRoute } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
+import { useEffect, useState } from 'react';
+import { createChatIfNotExists } from '../services/chatService';
 import { ImageBackground } from "react-native";
+import ImageViewing from "react-native-image-viewing";
+import { sendMessage, getMessages } from '../services/messageService';
 
 
 
@@ -23,8 +26,84 @@ const SingleChatScreen = () => {
 
   const route = useRoute();
   const navigation = useNavigation();
+  const { currentUser, otherUser } = route.params;
+  const [chatId, setChatId] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
 
-  const {chatId,currentUser,otherUser,} = route.params;
+
+
+
+  const profileImage = otherUser.profileImage
+  ? otherUser.profileImage
+  : `https://i.pravatar.cc/150?u=${otherUser.phoneNumber}`;
+
+  
+
+        useEffect(() => {
+  const initializeChat = async () => {
+    try {
+      const id = await createChatIfNotExists(
+        currentUser,
+        otherUser.phoneNumber,
+      );
+
+      setChatId(id);
+
+      console.log("Chat ID:", id);
+    } catch (error) {
+      console.log("Initialize Chat Error:", error);
+    }
+  };
+
+  initializeChat();
+}, []);
+
+
+
+
+
+useEffect(() => {
+
+  
+  if (!chatId) {
+    return;
+  }
+
+   const unsubscribe = getMessages(chatId, (data) => {
+    setMessages(data);
+    
+    console.log("Messages:", data)
+   } );
+
+   return () => unsubscribe();
+
+}, [chatId] );
+
+
+
+
+
+const handleSendMessage = async () => {
+  try{
+    if (!message.trim()){
+      return;
+    }
+    await sendMessage(
+      chatId,
+      currentUser,
+      otherUser.phoneNumber,
+      message
+    );
+    setMessage("");
+
+  } catch (error) {
+    console.log("Send Error:", error)
+  }
+};
+
+
 
 
   return (
@@ -38,7 +117,12 @@ const SingleChatScreen = () => {
 
             <TouchableOpacity onPress={() => navigation.goBack()}> <WhiteBackArrow size={28} /> </TouchableOpacity>
 
-            <Image source={{ uri: otherUser.profileImage || `https://i.pravatar.cc/150?u=${otherUser.phoneNumber}`,}}style={Styles.userImage}/>
+            <TouchableOpacity onPress={() => setVisible(true)}>
+                <Image
+                  source={{ uri: profileImage }}
+                  style={Styles.userImage}
+                />
+              </TouchableOpacity>
 
             <View style={{marginLeft:4}}>
             <Text style={Styles.title}>{otherUser.name || otherUser.phoneNumber}</Text>
@@ -108,18 +192,21 @@ const SingleChatScreen = () => {
       placeholder="Message"
       style={{ flex: 1 }}
       multiline
+      value={message}
+      onChangeText={setMessage}
     />
+
   </View>
 
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-    <Clip />
-    <Payment />
-    <CameraTwo />
-  </View>
+            <Clip />
+            <Payment />
+            <CameraTwo />
+          </View>
 
-</View>
+        </View>
 
-            <TouchableOpacity style={Styles.sendButton}>
+            <TouchableOpacity style={Styles.sendButton} onPress={handleSendMessage} >
             <Mic width={22} height={22}/>
             </TouchableOpacity>
 
@@ -128,6 +215,13 @@ const SingleChatScreen = () => {
 
 
           </View>
+
+          <ImageViewing
+          images={[{ uri: profileImage }]}
+          imageIndex={0}
+          visible={visible}
+          onRequestClose={() => setVisible(false)}
+         />
     
         </View>
   )

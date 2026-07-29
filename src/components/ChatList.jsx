@@ -4,8 +4,11 @@ import {View,Text,FlatList,Image,TouchableOpacity,} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createChatIfNotExists } from "../services/chatService";
+import ImageViewing from "react-native-image-viewing";
+
 
 // import MessageTick from '../components/MessageTick'; 
+
 
 // const chats = [
 //   {
@@ -100,6 +103,7 @@ import { createChatIfNotExists } from "../services/chatService";
 //     image:'https://randomuser.me/api/portraits/women/18.jpg',
 //   },
 
+
 //   {
 //     id: '11',
 //     name: 'Jacob Jones',
@@ -109,13 +113,17 @@ import { createChatIfNotExists } from "../services/chatService";
 //     image:'https://randomuser.me/api/portraits/men/12.jpg',
 //   },
 
+
 // ];
 
 const ChatList = () => {
 
 
 const [users, setUsers] = useState([]);
-const navigation = useNavigation();  
+const navigation = useNavigation(); 
+const [visible, setVisible] = useState(false);
+const [selectedImage, setSelectedImage] = useState("");
+ 
 
 
 const openChat = async (user) => {
@@ -127,6 +135,7 @@ const openChat = async (user) => {
       currentUser,
       user.phoneNumber
     );
+
 
     navigation.navigate("SingleChatScreen", {
       chatId,
@@ -166,6 +175,8 @@ const openChat = async (user) => {
     };
   }, []);
 
+  
+
 
   const renderItem = ({ item }) => (
 
@@ -174,9 +185,29 @@ const openChat = async (user) => {
     onPress={()=> openChat(item)}
 
     style={Styles.chatItem}>
-      <Image source={{ uri:item.profileImage || "https://randomuser.me/api/portraits/men/1.jpg",}} style={Styles.avatar} />
 
+    <TouchableOpacity
+  onPress={() => {
+    setSelectedImage(
+      item.profileImage ||
+      `https://i.pravatar.cc/150?u=${item.phoneNumber}`
+    );
+    setVisible(true);
+  }}
+>
+  <Image
+    source={{
+      uri:
+        item.profileImage ||
+        `https://i.pravatar.cc/150?u=${item.phoneNumber}`,
+    }}
+    style={Styles.avatar}
+  />
+</TouchableOpacity>
+
+    
       <View style={Styles.middle}>
+
         <Text style={Styles.name}>{item.name || item.phoneNumber}</Text>
 
       <View style={{flexDirection:'row',alignItems:'center', textAlign:'center', marginTop:5, gap:4}}>
@@ -208,12 +239,22 @@ const openChat = async (user) => {
   );
 
   return (
+    <View>
     <FlatList
       data={users}
       keyExtractor={item => item.id}
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}
     />
+    
+    <ImageViewing
+      images={[{ uri: selectedImage }]}
+      imageIndex={0}
+      visible={visible}
+      onRequestClose={() => setVisible(false)}
+    />
+    </View>
+    
   );
 };
 
@@ -227,8 +268,8 @@ const Styles ={
   },
 
   avatar: {
-    width: 55,
-    height: 55,
+    width: 48,
+    height: 48,
     borderRadius: 30,
   },
 
